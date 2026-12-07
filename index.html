@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f4ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Protocolo Esponja · Mentoria Espartana</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1e23'/%3E%3Ctext x='32' y='45' font-size='36' font-family='Arial' font-weight='900' text-anchor='middle' fill='%23d4a843'%3EE%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f7f4ee;--bg2:#efe9dd;--card:#fff;--card2:#ebe4d5;--line:#ddd3c0;
+  --txt:#1d1e23;--mut:#6a6457;--gold:#a87b1e;--gold2:#c4952f;--red:#c43d3d;--green:#2f8a5f;--soft:#f3ead4;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI",Aptos,Roboto,Arial,sans-serif;line-height:1.5;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;background:rgba(247,244,238,.97);border-bottom:1px solid var(--line);padding:.7rem 1rem;backdrop-filter:blur(8px)}
+header .t{font-weight:900;font-size:1.05rem;letter-spacing:-.01em}
+header .s{font-size:.75rem;color:var(--mut)}
+header .row{display:flex;align-items:center;gap:.6rem}
+header .badge{margin-left:auto;background:var(--txt);color:#fff;border-radius:999px;padding:.25rem .7rem;font-size:.75rem;font-weight:800;white-space:nowrap}
+main{max-width:640px;margin:0 auto;padding:1rem}
+.view{display:none}.view.on{display:block}
+h2{font-size:1.35rem;margin:.4rem 0 .2rem;letter-spacing:-.02em}
+.lead{color:var(--mut);margin:0 0 1rem;font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem;margin:0 0 .9rem}
+.k{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:900;margin-bottom:.3rem}
+label.l{display:block;font-weight:700;font-size:.85rem;margin:.7rem 0 .25rem}
+input[type=text],input[type=date],textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:.65rem .75rem;background:#fff;font-size:1rem}
+textarea{resize:vertical;min-height:4.2rem}
+.btn{border:0;border-radius:999px;padding:.7rem 1.1rem;background:var(--card2);cursor:pointer;font-weight:800;font-size:.92rem}
+.btn.gold{background:var(--gold);color:#fff}
+.btn.red{background:var(--red);color:#fff}
+.btn.green{background:var(--green);color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn.full{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+.quote{border-left:4px solid var(--gold);background:var(--soft);border-radius:0 12px 12px 0;padding:.7rem .9rem;margin:.8rem 0;font-size:.95rem}
+.quote cite{display:block;font-style:normal;font-size:.75rem;color:var(--mut);margin-top:.2rem}
+.mut{color:var(--mut)}
+.small{font-size:.82rem}
+.hint{font-size:.8rem;color:var(--mut);margin:.3rem 0 0}
+/* passos (edição) */
+.step-edit{display:grid;grid-template-columns:1.8rem minmax(0,1fr) auto;gap:.5rem;align-items:start;padding:.6rem 0;border-bottom:1px solid var(--line)}
+.step-edit .n{width:1.8rem;height:1.8rem;border-radius:50%;background:var(--gold);color:#fff;display:grid;place-items:center;font-weight:900;font-size:.85rem;margin-top:.35rem}
+.step-edit input{margin-bottom:.35rem}
+.step-edit .tools{display:flex;flex-direction:column;gap:.25rem}
+.ic{border:1px solid var(--line);background:#fff;border-radius:10px;width:2.2rem;height:2.2rem;cursor:pointer;font-weight:900;color:var(--mut)}
+.ic.del{color:var(--red)}
+/* hoje */
+.daybar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.35rem;margin:.2rem 0 1rem}
+.dchip{border:1px solid var(--line);background:#fff;border-radius:12px;padding:.45rem 0;text-align:center;cursor:pointer;font-weight:900;font-size:.95rem;position:relative}
+.dchip small{display:block;font-size:.62rem;font-weight:600;color:var(--mut)}
+.dchip.sel{outline:3px solid var(--txt);outline-offset:1px}
+.dchip.ok{background:var(--green);border-color:var(--green);color:#fff}.dchip.ok small{color:#fff}
+.dchip.no{background:var(--red);border-color:var(--red);color:#fff}.dchip.no small{color:#fff}
+.dchip.part{background:var(--soft)}
+.exec{display:grid;grid-template-columns:2.6rem minmax(0,1fr);gap:.7rem;align-items:start;padding:.75rem 0;border-bottom:1px solid var(--line)}
+.exec:last-child{border-bottom:0}
+.circ{width:2.6rem;height:2.6rem;border-radius:50%;border:2px solid var(--line);background:#fff;cursor:pointer;font-weight:900;font-size:1.15rem;display:grid;place-items:center}
+.circ.ok{background:var(--green);border-color:var(--green);color:#fff}
+.circ.no{background:var(--red);border-color:var(--red);color:#fff}
+.exec .st{font-weight:700}
+.exec .q{font-size:.85rem;color:var(--mut)}
+.exec .dev{margin-top:.5rem}
+.sum{font-weight:800;font-size:.9rem;margin:.2rem 0 .6rem}
+.closed-banner{border-radius:12px;padding:.7rem .9rem;font-weight:800;margin:.6rem 0}
+.closed-banner.ok{background:#e3f1ea;color:var(--green)}
+.closed-banner.no{background:#f7e2e2;color:var(--red)}
+/* semana */
+.wk{display:grid;gap:.5rem}
+.wrow{display:grid;grid-template-columns:3.2rem minmax(0,1fr);gap:.6rem;align-items:start;padding:.55rem 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.wrow b.dn{display:grid;place-items:center;height:2.2rem;border-radius:10px;background:var(--card2)}
+.wrow b.dn.ok{background:var(--green);color:#fff}.wrow b.dn.no{background:var(--red);color:#fff}
+.big{font-size:2.6rem;font-weight:900;line-height:1}
+.verdict{border-radius:14px;padding:.9rem 1rem;font-weight:800;margin:.8rem 0}
+.verdict.ok{background:#e3f1ea;color:var(--green)}
+.verdict.no{background:#f7e2e2;color:var(--red)}
+.verdict.wait{background:var(--soft);color:var(--gold)}
+.lock{opacity:.5;pointer-events:none}
+pre.report{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:.9rem;font-family:inherit;font-size:.88rem;margin:0}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{border:0;background:none;padding:.55rem 0 .6rem;cursor:pointer;font-size:.72rem;font-weight:800;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:.1rem}
+nav.tabs button .i{font-size:1.25rem;line-height:1}
+nav.tabs button.on{color:var(--gold)}
+.sync{font-size:.75rem;color:var(--mut);margin-top:.15rem}.sync.ok{color:var(--green)}.sync.wait{color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--txt);color:#fff;padding:.6rem 1rem;border-radius:999px;font-size:.85rem;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+@media print{header,nav.tabs,.btns,.noprint{display:none!important}.view{display:none!important}#v-segunda{display:block!important}body{padding:0;background:#fff}.card{border:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <div><div class="t">Protocolo Esponja</div><div class="s">Mentoria Espartana · ECDC · obediência cega</div><div class="sync" id="syncLine"></div></div>
+    <span class="badge" id="hdrBadge">Dia –</span>
+  </div>
+</header>
+
+<main>
+<!-- ================= PROCESSO ================= -->
+<section class="view" id="v-processo">
+  <h2>O processo</h2>
+  <p class="lead">Um processo. Sete dias. Exatamente como está escrito. Esta semana você não melhora nada: obedece.</p>
+
+  <div class="card">
+    <div class="k">Você</div>
+    <label class="l" for="fNome">Seu nome</label>
+    <input type="text" id="fNome" autocomplete="name" placeholder="Nome e sobrenome">
+    <label class="l" for="fWhats">Seu WhatsApp</label>
+    <input type="text" id="fWhats" inputmode="tel" autocomplete="tel" placeholder="(84) 99999-9999">
+    <p class="hint">Suas respostas ficam neste celular e uma cópia vai para o Marcelo acompanhar. Os outros alunos não veem nada seu.</p>
+  </div>
+
+  <div class="card">
+    <div class="k">1 · Escolha</div>
+    <label class="l" for="fProc">Processo ou prato</label>
+    <input type="text" id="fProc" placeholder="Ex.: molho de queijo da praça quente">
+    <p class="hint">Escolha um que você faz "do seu jeito" ou que você critica. Se o Marcelo não concordar, ele dá outro.</p>
+    <label class="l" for="fFonte">De onde vem o processo</label>
+    <select id="fFonte">
+      <option value="">Escolha</option>
+      <option>Ficha técnica da casa</option>
+      <option>Meu chefe</option>
+      <option>O dono</option>
+      <option>Método do Marcelo</option>
+      <option>Outro</option>
+    </select>
+    <label class="l" for="fQuem">A quem você obedece neste processo</label>
+    <input type="text" id="fQuem" placeholder="Ex.: a ficha do Rota e o chef Fulano">
+    <label class="l" for="fInicio">Primeiro dia</label>
+    <input type="date" id="fInicio">
+  </div>
+
+  <div class="card">
+    <div class="k">2 · O checklist</div>
+    <p class="small mut" style="margin:0">Passo a passo, com quantidade, tempo ou temperatura. Sem textão.</p>
+    <div id="stepsEdit"></div>
+    <div class="btns">
+      <button class="btn gold" id="addStep">+ Passo</button>
+      <button class="btn ghost" id="copyPrompt">Copiar pedido para a IA</button>
+    </div>
+    <p class="hint">A IA organiza o que você escreveu em passos numerados. Quem diz o processo é a ficha, o chefe ou o método. Não deixe a IA inventar.</p>
+  </div>
+
+  <div class="quote">"Faz igual até conseguir fazer diferente."<cite>Marcelo</cite></div>
+  <button class="btn gold full" id="goHoje">Começar a executar</button>
+</section>
+
+<!-- ================= HOJE ================= -->
+<section class="view" id="v-hoje">
+  <h2 id="hojeTitle">Dia 1 de 7</h2>
+  <p class="lead" id="hojeDate"></p>
+  <div class="daybar" id="daybar"></div>
+
+  <div id="noSteps" class="card" style="display:none"><p style="margin:0">Escreva o checklist primeiro.</p><div class="btns"><button class="btn gold" data-go="processo">Ir para o processo</button></div></div>
+
+  <div id="hojeBody">
+    <div class="card">
+      <div class="k">Execute</div>
+      <p class="small mut" style="margin:0 0 .3rem">Toque no círculo: <b>✓</b> fiz igual · <b>!</b> desviei · vazio = ainda não fiz.</p>
+      <div class="sum" id="hojeSum"></div>
+      <div id="execList"></div>
+    </div>
+
+    <div class="card">
+      <div class="k">Pergunta do dia</div>
+      <p class="small mut" style="margin:0">Uma pergunta para quem você obedece: o chefe, o mentor ou a própria ficha. "Por que é assim?" "Como o Marcelão faria?"</p>
+      <label class="l" for="fPerg">Pergunta</label>
+      <input type="text" id="fPerg">
+      <label class="l" for="fResp">Resposta</label>
+      <textarea id="fResp" rows="2"></textarea>
+    </div>
+
+    <div id="closedBanner"></div>
+    <button class="btn gold full" id="closeDay">Fechar o dia</button>
+    <button class="btn ghost full" id="reopenDay" style="margin-top:.5rem;display:none">Reabrir o dia</button>
+  </div>
+</section>
+
+<!-- ================= SEMANA ================= -->
+<section class="view" id="v-semana">
+  <h2>A semana</h2>
+  <p class="lead">Sete dias fechados. Quem desviou mais de dois dias não propõe mudança: faz mais uma semana.</p>
+  <div class="card">
+    <div style="display:flex;gap:1.2rem;align-items:flex-end;flex-wrap:wrap">
+      <div><div class="big" id="wkOk">0</div><div class="small mut">dias iguais</div></div>
+      <div><div class="big" style="color:var(--red)" id="wkNo">0</div><div class="small mut">dias com desvio</div></div>
+      <div><div class="big" style="color:var(--mut)" id="wkOpen">7</div><div class="small mut">por fechar</div></div>
+    </div>
+    <div id="wkVerdict"></div>
+    <div class="wk" id="wkList"></div>
+  </div>
+
+  <div class="card" id="propCard">
+    <div class="k">Proposta de mudança</div>
+    <p class="small mut" style="margin:0" id="propHint"></p>
+    <div id="propFields">
+      <label class="l" for="pQue">O que eu mudaria</label>
+      <textarea id="pQue" rows="2"></textarea>
+      <label class="l" for="pNum">O número que prova</label>
+      <input type="text" id="pNum" placeholder="Ex.: economiza 40 min por dia; caiu de 25 g para 14 g">
+      <label class="l" for="pPq">Por que é mais produtivo, não só mais fácil</label>
+      <textarea id="pPq" rows="2"></textarea>
+    </div>
+  </div>
+  <div class="quote">"Sua reclamação tem que virar um número."<cite>Marcelo</cite></div>
+</section>
+
+<!-- ================= SEGUNDA ================= -->
+<section class="view" id="v-segunda">
+  <h2>Para a segunda</h2>
+  <p class="lead noprint">Leve isto para o atendimento de segunda-feira. Copie, mande no WhatsApp ou imprima.</p>
+  <div class="btns noprint" style="margin:0 0 .8rem">
+    <button class="btn gold" id="shareWa">Enviar pelo WhatsApp</button>
+    <button class="btn" id="copyRep">Copiar</button>
+    <button class="btn" id="printRep">Imprimir</button>
+  </div>
+  <div class="card"><pre class="report" id="report"></pre></div>
+  <div class="card noprint">
+    <div class="k">Novo protocolo</div>
+    <p class="small mut" style="margin:0">Apaga tudo deste aparelho e começa um protocolo novo. Mande o relatório antes.</p>
+    <div class="btns"><button class="btn red" id="resetAll">Começar outro protocolo</button></div>
+  </div>
+</section>
+</main>
+
+<nav class="tabs" aria-label="Partes do app">
+  <button data-go="processo"><span class="i">✎</span>Processo</button>
+  <button data-go="hoje"><span class="i">◉</span>Hoje</button>
+  <button data-go="semana"><span class="i">▦</span>Semana</button>
+  <button data-go="segunda"><span class="i">➤</span>Segunda</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const KEY='protocolo-esponja:v1';
+const PONTE='https://script.google.com/macros/s/AKfycby1Cwnn92FRuT9EKopKe7Admbm5Dk5WeTndbVG7cctMyivuCBmqG9iSBk8HL4_0MGU/exec';
+const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+const blank=()=>({proc:'',fonte:'',quem:'',inicio:'',steps:[{t:'',q:''}],days:Array.from({length:7},()=>({marks:{},dev:{},perg:'',resp:'',closed:false})),prop:{que:'',num:'',pq:''},view:'processo',sel:0,pid:novoId(),nome:'',whats:'',pendente:false,ultimoEnvio:''});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||blank();}catch(e){S=blank();}
+// garante formato
+S=Object.assign(blank(),S);
+if(!S.pid)S.pid=novoId();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200);};
+const WD=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+function dateOf(i){if(!S.inicio)return null;const d=new Date(S.inicio+'T12:00:00');d.setDate(d.getDate()+i);return d;}
+const fmt=d=>d?WD[d.getDay()]+', '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0'):'';
+function todayIndex(){if(!S.inicio)return 0;const a=new Date(S.inicio+'T00:00:00'),n=new Date();n.setHours(0,0,0,0);const i=Math.round((n-a)/86400000);return Math.max(0,Math.min(6,i));}
+const validSteps=()=>S.steps.filter(s=>s.t.trim());
+function dayState(d){ // 'ok' | 'no' | 'part' | ''
+  if(d.closed){return Object.values(d.marks).includes('no')?'no':'ok';}
+  return Object.keys(d.marks).length?'part':'';
+}
+
+/* ---------- navegação ---------- */
+function go(v){S.view=v;save();$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));render();window.scrollTo(0,0);}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go);});
+
+/* ---------- processo ---------- */
+[['fNome','nome'],['fWhats','whats'],['fProc','proc'],['fQuem','quem'],['fInicio','inicio'],['fFonte','fonte']].forEach(([id,k])=>{const el=$('#'+id);el.value=S[k]||'';el.addEventListener('input',()=>{S[k]=el.value;save();if(k==='inicio'){S.sel=todayIndex();}renderHeader();});});
+if(!S.inicio){const d=new Date();S.inicio=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');$('#fInicio').value=S.inicio;save();}
+function renderSteps(){
+  $('#stepsEdit').innerHTML=S.steps.map((s,i)=>`<div class="step-edit" data-i="${i}"><span class="n">${i+1}</span><div><input type="text" data-f="t" value="${esc(s.t)}" placeholder="O que fazer" aria-label="Passo ${i+1}"><input type="text" data-f="q" value="${esc(s.q)}" placeholder="Quanto · tempo · temperatura" aria-label="Quantidade do passo ${i+1}"></div><div class="tools"><button class="ic" data-a="up" aria-label="Subir">↑</button><button class="ic del" data-a="del" aria-label="Apagar">×</button></div></div>`).join('');
+}
+$('#stepsEdit').addEventListener('input',e=>{const row=e.target.closest('.step-edit');if(!row)return;S.steps[+row.dataset.i][e.target.dataset.f]=e.target.value;save();});
+$('#stepsEdit').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+b.closest('.step-edit').dataset.i;
+  if(b.dataset.a==='del'){if(S.steps.length===1){S.steps=[{t:'',q:''}];}else S.steps.splice(i,1);reindexMarks(i,'del');}
+  if(b.dataset.a==='up'&&i>0){[S.steps[i-1],S.steps[i]]=[S.steps[i],S.steps[i-1]];reindexMarks(i,'up');}
+  save();renderSteps();});
+function reindexMarks(i,op){S.days.forEach(d=>{['marks','dev'].forEach(f=>{const o=d[f],n={};Object.keys(o).forEach(k=>{let j=+k;if(op==='del'){if(j===i)return;if(j>i)j--;}if(op==='up'){if(j===i)j=i-1;else if(j===i-1)j=i;}n[j]=o[k];});d[f]=n;});});}
+$('#addStep').onclick=()=>{S.steps.push({t:'',q:''});save();renderSteps();const ins=$$('#stepsEdit input[data-f="t"]');ins[ins.length-1].focus();};
+$('#copyPrompt').onclick=()=>{
+  const linhas=validSteps().map((s,i)=>(i+1)+'. '+s.t+(s.q?' — '+s.q:'')).join('\n')||'(cole aqui o que você anotou da ficha ou do que o chefe passou)';
+  const p='Organize este processo de cozinha em um checklist numerado, um passo por linha, com quantidade, tempo ou temperatura em cada passo. Não invente passos, ingredientes nem quantidades: use só o que está abaixo. Se faltar uma quantidade, escreva [FALTA] no lugar.\n\nProcesso: '+(S.proc||'')+'\nFonte: '+(S.fonte||'')+'\n\n'+linhas;
+  copy(p,'Pedido copiado. Cole na IA.');
+};
+$('#goHoje').onclick=()=>{if(!S.nome.trim()){toast('Escreva seu nome.');$('#fNome').focus();return;}if(!S.proc.trim()){toast('Escreva o nome do processo.');$('#fProc').focus();return;}if(validSteps().length<2){toast('Escreva pelo menos dois passos.');return;}S.sel=todayIndex();marcarEnvio(0);go('hoje');};
+
+/* ---------- hoje ---------- */
+function renderHoje(){
+  const steps=validSteps();
+  $('#noSteps').style.display=steps.length?'none':'block';
+  $('#hojeBody').style.display=steps.length?'block':'none';
+  const i=S.sel,d=S.days[i];
+  $('#hojeTitle').textContent='Dia '+(i+1)+' de 7';
+  $('#hojeDate').textContent=(fmt(dateOf(i))?fmt(dateOf(i))+' · ':'')+(S.proc||'');
+  $('#daybar').innerHTML=S.days.map((x,j)=>{const st=dayState(x);return `<button class="dchip ${st} ${j===i?'sel':''}" data-d="${j}">${j+1}<small>${st==='ok'?'igual':st==='no'?'desvio':st==='part'?'aberto':'dia'}</small></button>`;}).join('');
+  // índices reais dos passos válidos
+  const idx=S.steps.map((s,k)=>s.t.trim()?k:-1).filter(k=>k>=0);
+  $('#execList').innerHTML=idx.map((k,n)=>{const s=S.steps[k],m=d.marks[k]||'';return `<div class="exec" data-k="${k}"><button class="circ ${m}" ${d.closed?'disabled':''} aria-label="Marcar passo ${n+1}">${m==='ok'?'✓':m==='no'?'!':''}</button><div><div class="st">${n+1}. ${esc(s.t)}</div>${s.q?`<div class="q">${esc(s.q)}</div>`:''}${m==='no'?`<div class="dev"><input type="text" data-dev="${k}" value="${esc(d.dev[k])}" placeholder="Onde desviei e por quê" ${d.closed?'disabled':''}></div>`:''}</div></div>`;}).join('');
+  const ok=idx.filter(k=>d.marks[k]==='ok').length,no=idx.filter(k=>d.marks[k]==='no').length;
+  $('#hojeSum').textContent=ok+' de '+idx.length+' iguais · '+no+' desvio'+(no===1?'':'s')+' · '+(idx.length-ok-no)+' por fazer';
+  $('#fPerg').value=d.perg;$('#fResp').value=d.resp;
+  $('#fPerg').disabled=$('#fResp').disabled=d.closed;
+  const st=dayState(d);
+  $('#closedBanner').innerHTML=d.closed?`<div class="closed-banner ${st}">${st==='ok'?'Dia fechado. Igual ao checklist.':'Dia fechado com desvio. Amanhã, igual.'}</div>`:'';
+  $('#closeDay').style.display=d.closed?'none':'block';
+  $('#reopenDay').style.display=d.closed?'block':'none';
+}
+$('#daybar').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;S.sel=+b.dataset.d;save();renderHoje();renderHeader();});
+$('#execList').addEventListener('click',e=>{const b=e.target.closest('.circ');if(!b||b.disabled)return;const k=+b.closest('.exec').dataset.k,d=S.days[S.sel];const cur=d.marks[k]||'';const nx=cur===''?'ok':cur==='ok'?'no':'';if(nx)d.marks[k]=nx;else{delete d.marks[k];}save();renderHoje();if(nx==='no'){const inp=$(`[data-dev="${k}"]`);inp&&inp.focus();}});
+$('#execList').addEventListener('input',e=>{const k=e.target.dataset.dev;if(k===undefined)return;S.days[S.sel].dev[k]=e.target.value;save();});
+$('#fPerg').addEventListener('input',e=>{S.days[S.sel].perg=e.target.value;save();});
+$('#fResp').addEventListener('input',e=>{S.days[S.sel].resp=e.target.value;save();});
+$('#closeDay').onclick=()=>{
+  const d=S.days[S.sel],idx=S.steps.map((s,k)=>s.t.trim()?k:-1).filter(k=>k>=0);
+  const falta=idx.filter(k=>!d.marks[k]);
+  if(falta.length){toast('Marque todos os passos. Faltam '+falta.length+'.');return;}
+  const semMotivo=idx.filter(k=>d.marks[k]==='no'&&!(d.dev[k]||'').trim());
+  if(semMotivo.length){toast('Escreva onde desviou e por quê.');const inp=$(`[data-dev="${semMotivo[0]}"]`);inp&&inp.focus();return;}
+  if(!d.perg.trim()){toast('Faça a pergunta do dia.');$('#fPerg').focus();return;}
+  d.closed=true;save();renderHoje();renderHeader();marcarEnvio(0);
+  toast(Object.values(d.marks).includes('no')?'Dia fechado com desvio.':'Dia fechado. Igual.');
+};
+$('#reopenDay').onclick=()=>{S.days[S.sel].closed=false;save();renderHoje();renderHeader();marcarEnvio(0);};
+
+/* ---------- semana ---------- */
+function stats(){const ok=S.days.filter(d=>dayState(d)==='ok').length,no=S.days.filter(d=>dayState(d)==='no').length;return {ok,no,open:7-ok-no};}
+function renderSemana(){
+  const {ok,no,open}=stats();
+  $('#wkOk').textContent=ok;$('#wkNo').textContent=no;$('#wkOpen').textContent=open;
+  let v;
+  if(no>2)v=['no','Desviou '+no+' dias. Não existe proposta de mudança. Existe mais uma semana de protocolo.'];
+  else if(open>0)v=['wait','Faltam '+open+' dia'+(open===1?'':'s')+' para fechar a semana.'];
+  else v=['ok','Sete dias fechados com '+no+' desvio'+(no===1?'':'s')+'. Leve na segunda.'];
+  $('#wkVerdict').innerHTML=`<div class="verdict ${v[0]}">${v[1]}</div>`;
+  const idx=S.steps.map((s,k)=>s.t.trim()?k:-1).filter(k=>k>=0);
+  $('#wkList').innerHTML=S.days.map((d,j)=>{const st=dayState(d);const devs=idx.filter(k=>d.marks[k]==='no').map(k=>'Passo '+(idx.indexOf(k)+1)+': '+esc(d.dev[k]||'')).join('<br>');
+    return `<div class="wrow"><b class="dn ${st==='ok'||st==='no'?st:''}">${j+1}</b><div><div class="small mut">${fmt(dateOf(j))}${st==='part'?' · aberto':st===''?' · não começado':''}</div>${devs?`<div style="color:var(--red)">${devs}</div>`:st==='ok'?'<div style="color:var(--green)">Igual ao checklist.</div>':''}${d.perg?`<div class="small"><b>P:</b> ${esc(d.perg)}${d.resp?`<br><b>R:</b> ${esc(d.resp)}`:''}</div>`:''}</div></div>`;}).join('');
+  const liberado=open===0&&no<=2;
+  $('#propFields').classList.toggle('lock',!liberado);
+  $('#propHint').textContent=liberado?'Só se você dominou. Uma mudança, com número.':(no>2?'Bloqueada: mais de dois dias com desvio.':'Abre quando os sete dias estiverem fechados com até dois desvios.');
+  $('#pQue').value=S.prop.que;$('#pNum').value=S.prop.num;$('#pPq').value=S.prop.pq;
+}
+[['pQue','que'],['pNum','num'],['pPq','pq']].forEach(([id,k])=>$('#'+id).addEventListener('input',e=>{S.prop[k]=e.target.value;save();marcarEnvio(4000);}));
+
+/* ---------- segunda ---------- */
+function reportText(){
+  const {ok,no,open}=stats();const idx=S.steps.map((s,k)=>s.t.trim()?k:-1).filter(k=>k>=0);
+  const L=[];
+  L.push('*PROTOCOLO ESPONJA — 7 dias*');
+  L.push('Processo: '+(S.proc||'—'));
+  if(S.fonte)L.push('Fonte: '+S.fonte);
+  if(S.quem)L.push('Obedeço a: '+S.quem);
+  if(S.inicio)L.push('De '+fmt(dateOf(0))+' a '+fmt(dateOf(6)));
+  L.push('');L.push('*Checklist*');
+  idx.forEach((k,n)=>L.push((n+1)+'. '+S.steps[k].t+(S.steps[k].q?' — '+S.steps[k].q:'')));
+  L.push('');L.push('*Resultado:* '+ok+' dias iguais · '+no+' com desvio'+(open?' · '+open+' por fechar':''));
+  L.push('');L.push('*Dia a dia*');
+  S.days.forEach((d,j)=>{const st=dayState(d);
+    L.push('Dia '+(j+1)+(dateOf(j)?' ('+fmt(dateOf(j))+')':'')+': '+(st==='ok'?'igual':st==='no'?'desvio':st==='part'?'aberto':'não feito'));
+    idx.filter(k=>d.marks[k]==='no').forEach(k=>L.push('   Passo '+(idx.indexOf(k)+1)+': '+(d.dev[k]||'')));
+    if(d.perg)L.push('   P: '+d.perg+(d.resp?' | R: '+d.resp:''));
+  });
+  if(open===0&&no<=2&&S.prop.que.trim()){L.push('');L.push('*Proposta de mudança*');L.push('O quê: '+S.prop.que);if(S.prop.num)L.push('Número: '+S.prop.num);if(S.prop.pq)L.push('Por quê: '+S.prop.pq);}
+  else if(no>2){L.push('');L.push('Mais de dois dias com desvio: sem proposta. Mais uma semana de protocolo.');}
+  L.push('');L.push('Faz igual até conseguir fazer diferente.');
+  return L.join('\n');
+}
+function renderSegunda(){$('#report').textContent=reportText();}
+function copy(text,msg){
+  const done=()=>toast(msg||'Copiado.');
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,()=>fallback());}else fallback();
+  function fallback(){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){toast('Não deu para copiar. Selecione o texto e copie.');}ta.remove();}
+}
+$('#copyRep').onclick=()=>copy(reportText(),'Relatório copiado.');
+$('#printRep').onclick=()=>window.print();
+$('#shareWa').onclick=()=>{const t=reportText();if(navigator.share){navigator.share({text:t}).catch(()=>{});}else{window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');}};
+$('#resetAll').onclick=()=>{if(!confirm('Apagar este protocolo deste aparelho e começar outro?'))return;const nm=S.nome,wh=S.whats;S=blank();S.nome=nm;S.whats=wh;const d=new Date();S.inicio=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');save();['fProc','fQuem','fFonte'].forEach(id=>$('#'+id).value='');$('#fInicio').value=S.inicio;renderSteps();go('processo');toast('Protocolo novo.');};
+
+/* ---------- envio ao Marcelo ---------- */
+let envTimer=null,enviando=false;
+function marcarEnvio(espera){if(!PONTE||PONTE.indexOf('__')===0)return;S.pendente=true;save();renderSync();clearTimeout(envTimer);envTimer=setTimeout(enviar,espera||0);}
+function payload(){return {pid:S.pid,nome:S.nome,whats:S.whats,proc:S.proc,fonte:S.fonte,quem:S.quem,inicio:S.inicio,steps:S.steps,days:S.days,prop:S.prop,datas:S.days.map((d,i)=>fmt(dateOf(i)))};}
+async function enviar(){
+  if(enviando||!S.pendente||!S.nome.trim())return;
+  if(navigator.onLine===false){renderSync();return;}
+  enviando=true;
+  try{
+    const r=await fetch(PONTE,{method:'POST',body:JSON.stringify(payload())});
+    const j=await r.json();
+    if(j&&j.ok){S.pendente=false;S.ultimoEnvio=new Date().toISOString();save();}
+  }catch(e){}
+  enviando=false;renderSync();
+}
+function renderSync(){
+  const el=$('#syncLine');if(!el)return;
+  if(!PONTE||PONTE.indexOf('__')===0){el.textContent='';return;}
+  if(S.pendente){el.className='sync wait';el.textContent=navigator.onLine===false?'Sem internet: envia ao Marcelo quando voltar':'Enviando ao Marcelo…';}
+  else if(S.ultimoEnvio){const d=new Date(S.ultimoEnvio);el.className='sync ok';el.textContent='Enviado ao Marcelo · '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+  else el.textContent='';
+}
+window.addEventListener('online',()=>{if(S.pendente)enviar();});
+setInterval(()=>{if(S.pendente)enviar();},60000);
+
+/* ---------- topo ---------- */
+function renderHeader(){const {ok,no}=stats();$('#hdrBadge').textContent=S.view==='processo'?(ok+no)+' de 7 fechados':'Dia '+(S.sel+1)+' · '+(ok+no)+'/7';}
+function render(){renderHeader();if(S.view==='hoje')renderHoje();if(S.view==='semana')renderSemana();if(S.view==='segunda')renderSegunda();}
+
+renderSteps();
+S.sel=todayIndex();
+renderSync();if(S.pendente)setTimeout(enviar,1500);
+go(validSteps().length>=2&&S.proc?(S.view||'hoje'):'processo');
+})();
+</script>
+</body>
+</html>
